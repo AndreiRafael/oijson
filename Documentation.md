@@ -107,7 +107,7 @@ Returns an [oijson](#oijson) struct. The [type](#oijson_type) field of the retur
 
 |Parameter |Type |Description |
 |:---------|:----|:-----------|
-|json      |[oijson](#oijson) | Buffer containing a JSON string. If the string is null terminated, parsing will stop at at the null terminator. Otherwise, **json_size** indicates the size of the string in bytes. Any manual modification to this buffer after calling [oijson_parse](oijson_parse) may invalidate the object. |
+|json      |[oijson](#oijson) | Buffer containing a JSON string. **json_size** indicates the size of the string in bytes. Any manual modification to this buffer after calling [oijson_parse](oijson_parse) may invalidate the object. |
 |json_size |unsigned int | Size of buffer in bytes. |
 
 <br>

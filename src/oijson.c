@@ -610,7 +610,7 @@ oijson oijson_parse(const char* string, unsigned int string_size) {
         unsigned int post_size = temp_size;// remainder after consumed object
         oijson_internal_consume_whitespace(itr, &post_size);
         if (itr) {
-            if (post_size && *itr) {
+            if (post_size) {
                 break;
             }
             out_json.buffer = string;

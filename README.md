@@ -11,7 +11,7 @@ Goals:
 Compile and link oijson.c, include oijson.h to use the library. The included CMake build is for testing.
 
 # Usage
-Provide a null terminated JSON string to oijson_parse to identify objects, arrays or values, then use the desired object, array or value functions.
+Provide a JSON string and its size to oijson_parse to identify objects, arrays or values, then use the desired object, array or value functions.
 
 Example:
 ```C
@@ -48,7 +48,7 @@ Check [Documentation.md](Documentation.md)
 # FAQ
 
 **Q: How do I read from a file?**<br>
-**A:** Read the contents of the file into a buffer of type char*. Null terminate the contents and provide said buffer and its size to [oijson_parse](Documentation.md#oijson_parse). While operating on the returned [oijson](Documentation.md#oijson) struct, do NOT modify the contents of the buffer.
+**A:** Read the contents of the file into a buffer of type char*. Provide said buffer and its size to [oijson_parse](Documentation.md#oijson_parse). While operating on the returned [oijson](Documentation.md#oijson) struct, do NOT modify the contents of the buffer.
 
 **Q: Can I edit JSON fields/save to file?**<br>
 **A:** No, the library is *(currently?)* read-only. One of the goals of the library is avoiding allocations and a libc dependency, so there are some challenges to changing existing values, altough it is not completely out of the question.

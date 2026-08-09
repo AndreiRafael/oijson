@@ -400,7 +400,7 @@ int main(int argc, char* argv[]) {
             oijson_type_false,
             oijson_type_null,
         };
-        oijson array = oijson_parse(array_str, sizeof(array_str));
+        oijson array = oijson_parse(array_str, string_length(array_str));
         oijson_iterator array_iterator = oijson_iterator_create(array);
         for (unsigned int i = 0; i < sizeof(array_types) / sizeof(array_types[0]); i++) {
             CHECK_TEST(array_iterator.value.type == array_types[i], 1);
@@ -433,7 +433,7 @@ int main(int argc, char* argv[]) {
             "f",
             "g",
         };
-        oijson object = oijson_parse(object_str, sizeof(object_str));
+        oijson object = oijson_parse(object_str, string_length(object_str));
         oijson_iterator object_iterator = oijson_iterator_create(object);
         for (unsigned int i = 0; i < sizeof(object_types) / sizeof(object_types[0]); i++) {
             CHECK_TEST(object_iterator.name.type == oijson_type_string, 1);
