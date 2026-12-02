@@ -384,6 +384,7 @@ int main(int argc, char* argv[]) {
         CHECK_TEST(test_formatted2(" null ", "null"), 1);// success - null (extra spacing)
 
         CHECK_TEST(test_formatted2(" \"\\uD834\\uDD1E\" ", "\"𝄞\""), 1);
+        CHECK_TEST(test_formatted2(" \"ç\" ", "\"ç\""), 1);
         CHECK_TEST(test_formatted2(" \"𝄞\" ", "\"𝄞\""), 1);
 
         report_partial_tests("formatted values");

@@ -43,53 +43,77 @@ static int oijson_internal_is_hex_digit(const char c) {
     return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') ||(c >= 'a' && c <= 'f');
 }
 
+static int oijson_internal_utf8_to_codepoint(unsigned char utf8[4], unsigned int size, unsigned long* out, unsigned int* out_byte_count) {
+    unsigned int byte_count = 0;
+    if (utf8[0] & (1 << 7)) {
+        for (int i = 0; i < 5; i++) {
+            unsigned char mask = 1 << (7 - i);
+            if (!(utf8[0] & mask)) {
+                break;
+            }
+            byte_count++;
+        }
+        if (byte_count == 1 || byte_count > 4) {
+            oijson_internal_error_set("invalid utf-8");
+            return 0;
+        }
+    }
+    else {
+        *out = utf8[0];
+        if (out_byte_count) {
+            *out_byte_count = 1;
+        }
+        return 1;
+    }
+
+    if (size < byte_count) {
+        oijson_internal_error_set("invalid utf-8");
+        return 0;
+    }
+
+    *out = 0;
+    for (unsigned int i = 1; i < byte_count; i++) {
+        unsigned char c = utf8[byte_count - i];
+        if ((c & 0xc0) != 0x80) {
+            oijson_internal_error_set("invalid utf-8");
+            return 0;
+        }
+
+        unsigned long relevant = c & 0x3f;
+        *out |= (relevant << (6 * (i - 1)));
+    }
+
+    {
+        unsigned char c = utf8[0];
+        unsigned char b1_mask[] = { 0x1f, 0xf, 0x7 };
+
+        unsigned long relevant = c & b1_mask[byte_count - 2];
+        *out |= (relevant << ((byte_count - 1) * 6));
+    }
+
+    if (out_byte_count) {
+        *out_byte_count = byte_count;
+    }
+    return 1;
+}
+
 static int oijson_internal_validate_utf8(const char* itr, unsigned int size, unsigned int* out_byte_count) {
     if (!itr || !size) {
         oijson_internal_error_set("invalid utf-8");
         return 0;
     }
 
-    unsigned char* itr_u = (unsigned char*)itr;
-
-    unsigned int byte_count = 0;
-    if (itr_u[0] & (1 << 7)) {
-        for (int i = 0; i < 5; i++) {
-            if (!((itr_u[0] >> (7 - i)) & 1)) {
-                break;
-            }
-            byte_count++;
-        }
-        if (byte_count == 1 || byte_count > 4) {// invalid continuation byte
-            oijson_internal_error_set("invalid utf-8");
-            return 0;
-        }
-    }
-    else {
-        byte_count = 1;
-    }
-    if (size < byte_count) {
+    unsigned long codepoint;
+    if (!oijson_internal_utf8_to_codepoint((unsigned char*)itr, size, &codepoint, out_byte_count)) {
         oijson_internal_error_set("invalid utf-8");
         return 0;
     }
 
-    for (unsigned int i = 0; i < byte_count; i++) {// octet validation
-        unsigned char c = itr_u[i];
-        if (c == 0xc0 || c == 0xc1 || c >= 0xf5) {
-            oijson_internal_error_set("invalid utf-8");
-            return 0;
-        }
+    if (codepoint > 0x10ffff) {
+        oijson_internal_error_set("invalid utf-8");
+        return 0;
     }
 
-    for (unsigned int i = 1; i < byte_count; i++) {// check continuations
-        unsigned char c = ((unsigned char*)itr)[i];
-        if ((c & 0xc0) != 0x80) {
-            oijson_internal_error_set("invalid utf-8");
-            return 0;
-        }
-    }
-    if (out_byte_count) {
-        *out_byte_count = byte_count;
-    }
     return 1;
 }
 
@@ -318,7 +342,7 @@ static const char* oijson_internal_parse_char(const char* itr, unsigned int* siz
             break;
         default:
             for (unsigned int i = 0; i < byte_count; i++) {
-                if (*itr >= 0x00 && *itr < 0x1f) {
+                if (*itr >= 0x00 && *itr <= 0x1f) {
                     oijson_internal_error_set("unescaped control character");
                     return OIJSON_NULLCHAR;
                 }
@@ -607,9 +631,10 @@ oijson oijson_parse(const char* string, unsigned int string_size) {
     for (int i = 0; i < len; i++) {
         unsigned int temp_size = string_size;
         const char* itr = consume_functions[i](string, &temp_size);
-        unsigned int post_size = temp_size;// remainder after consumed object
-        oijson_internal_consume_whitespace(itr, &post_size);
         if (itr) {
+            unsigned int post_size = temp_size;// remainder after consumed object
+            oijson_internal_consume_whitespace(itr, &post_size);
+
             if (post_size) {
                 break;
             }
