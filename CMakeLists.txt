@@ -18,7 +18,7 @@ add_executable(${MY_PROJECT_NAME}_test ./src/main.c ./src/oijson.c)
 if(MSVC)
 	target_compile_options(${MY_PROJECT_NAME}_test PRIVATE /W4 /WX /D_CRT_SECURE_NO_WARNINGS)
 else()
-	target_compile_options(${MY_PROJECT_NAME}_test PRIVATE -Wstrict-prototypes -Wconversion -Wall -Wextra -Wpedantic -pedantic -Werror)
+	target_compile_options(${MY_PROJECT_NAME}_test PRIVATE -D_CRT_SECURE_NO_WARNINGS -Wstrict-prototypes -Wconversion -Wall -Wextra -Wpedantic -pedantic -Werror)
 endif()
 
 #copy all resources

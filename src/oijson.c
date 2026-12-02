@@ -43,11 +43,11 @@ static int oijson_internal_is_hex_digit(const char c) {
     return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') ||(c >= 'a' && c <= 'f');
 }
 
-static int oijson_internal_utf8_to_codepoint(unsigned char utf8[4], unsigned int size, unsigned long* out, unsigned int* out_byte_count) {
+static int oijson_internal_utf8_to_codepoint(const unsigned char* utf8, unsigned int size, unsigned long* out, unsigned int* out_byte_count) {
     unsigned int byte_count = 0;
     if (utf8[0] & (1 << 7)) {
-        for (int i = 0; i < 5; i++) {
-            unsigned char mask = 1 << (7 - i);
+        for (unsigned int i = 0; i < 5; i++) {
+            unsigned char mask = (unsigned char)(1u << (7u - i));
             if (!(utf8[0] & mask)) {
                 break;
             }
@@ -104,14 +104,26 @@ static int oijson_internal_validate_utf8(const char* itr, unsigned int size, uns
     }
 
     unsigned long codepoint;
-    if (!oijson_internal_utf8_to_codepoint((unsigned char*)itr, size, &codepoint, out_byte_count)) {
+    unsigned int byte_count;
+    if (!oijson_internal_utf8_to_codepoint((const unsigned char*)itr, size, &codepoint, &byte_count)) {
         oijson_internal_error_set("invalid utf-8");
         return 0;
     }
 
-    if (codepoint > 0x10ffff) {
+    // Decoded codepoint might be invalid, so we check for overlong.
+    unsigned int min_values[] = { 0, 0x80, 0x800, 0x10000 };
+    if (codepoint < min_values[byte_count - 1]) {
         oijson_internal_error_set("invalid utf-8");
         return 0;
+    }
+
+    if (codepoint > 0x10ffff || (codepoint >= 0xd800 && codepoint <= 0xdfff)) {
+        oijson_internal_error_set("invalid utf-8");
+        return 0;
+    }
+
+    if (out_byte_count) {
+        *out_byte_count = byte_count;
     }
 
     return 1;
@@ -342,7 +354,7 @@ static const char* oijson_internal_parse_char(const char* itr, unsigned int* siz
             break;
         default:
             for (unsigned int i = 0; i < byte_count; i++) {
-                if (*itr >= 0x00 && *itr <= 0x1f) {
+                if (*(const unsigned char*)itr <= 0x1f) {
                     oijson_internal_error_set("unescaped control character");
                     return OIJSON_NULLCHAR;
                 }
