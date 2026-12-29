@@ -50,13 +50,13 @@ Represents a JSON object, containg a reference to the raw JSON string as well as
 
 ### oijson_iterator
 
-Represents a JSON object, containg a reference to the raw JSON string as well as its length. To get usable data types from an oijson, use the [value functions](#Functions). The contents of **buffer** should NOT be modified externally, as doing so may invalidate the JSON object and lead to undesired behaviour.
+Represents a JSON iterator that can reference an array or an object. An iterator is created with [oijson_iterator_advance](#oijson_iterator_create) and advanced with [oijson_iterator_advance](#oijson_iterator_advance). Using iterators on arrays and objects is faster than accessing values by name or index, as it has to do significantly less parsing. 
 
 |Field  |Type                  |Description        |
 |:------|:---------------------|:------------------|
-|type   | oijson_iterator_type | Read-only. Type of the iterator. If other than *oijson_iterator_type*, the fields name and value may be acessed. |
+|type   | oijson_iterator_type | Read-only. Type of the iterator. |
 |name   | oijson               | Read-only. The name field for iterators of type *oijson_iterator_type_object*. |
-|value  | oijson               | Read-only. The name field for iterators of type *oijson_iterator_type_object* or *oijson_iterator_type_array*. |
+|value  | oijson               | Read-only. The value field for iterators of type *oijson_iterator_type_object* or *oijson_iterator_type_array*. |
 |ptr    | const char*          | Read-only. Pointer to object or array data. Used internally. |
 |size   | unsigned int         | Read-only. Size of object or array data. Used internally. |
 
@@ -94,7 +94,7 @@ Represents a JSON object, containg a reference to the raw JSON string as well as
 const char* oijson_error(void)
 ```
 
-Returns the pointer to a stack allocated error string. The string is guaranteed to be null terminated and is updated whenever an error occurs. The value is not updated when a function succeeds.
+Returns the pointer to a static storage error string. The string is guaranteed to be null terminated and is updated whenever an error occurs. The value is not updated when a function succeeds.
 
 <br>
 
@@ -107,7 +107,7 @@ Returns an [oijson](#oijson) struct. The [type](#oijson_type) field of the retur
 
 |Parameter |Type |Description |
 |:---------|:----|:-----------|
-|json      |[oijson](#oijson) | Buffer containing a JSON string. **json_size** indicates the size of the string in bytes. Any manual modification to this buffer after calling [oijson_parse](oijson_parse) may invalidate the object. |
+|json      |const char* | Buffer containing a JSON string. **json_size** indicates the size of the string in bytes. Any manual modification to this buffer after calling [oijson_parse](oijson_parse) may invalidate the object. |
 |json_size |unsigned int | Size of buffer in bytes. |
 
 <br>
@@ -185,7 +185,7 @@ Returns the value at **index** as an [oijson](#oijson). If **array** is not of [
 
 |Parameter |Type |Description |
 |:---------|:----|:-----------|
-|object    |[oijson](#oijson) | The JSON array. This must be of [type](#oijson_type) *oijson_type_array*. |
+|array    |[oijson](#oijson) | The JSON array. This must be of [type](#oijson_type) *oijson_type_array*. |
 |index     |unsigned int | The index of the value to query. |
 
 <br>
@@ -199,7 +199,7 @@ Gets the **value** as a formatted UTF-8 string and copies it into **out**, remov
 |Parameter |Type |Description |
 |:---------|:----|:-----------|
 |value     |[oijson](#oijson) | The JSON value. |
-|out       |const char* | The buffer to which the value will be written. |
+|out       |char* | The buffer to which the value will be written. |
 |out_size  |unsigned int |The size of **out** in bytes. |
 
 <br>
@@ -214,7 +214,7 @@ Gets the **value** as a string and copies it into **out**. Returns 1 on success,
 |Parameter |Type |Description |
 |:---------|:----|:-----------|
 |value     |[oijson](#oijson) | The string value. This must be of [type](#oijson_type) *oijson_type_string*. |
-|out       |const char* | The buffer to which the value will be written. |
+|out       |char* | The buffer to which the value will be written. |
 |out_size  |unsigned int |The size of **out** in bytes. |
 
 <br>
