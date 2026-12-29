@@ -17,7 +17,7 @@ Example:
 ```C
 // read from string
 const char* json_string = "{ \"name\" : \"Jack\", \"age\" : 44 }";
-oijson json = oijson_parse(json_string, strlen(json_string) + 1);
+oijson json = oijson_parse(json_string, strlen(json_string));
 
 // get string value into buffer
 char name[20] = "";
