@@ -50,7 +50,7 @@ Represents a JSON object, containg a reference to the raw JSON string as well as
 
 ### oijson_iterator
 
-Represents a JSON iterator that can reference an array or an object. An iterator is created with [oijson_iterator_advance](#oijson_iterator_create) and advanced with [oijson_iterator_advance](#oijson_iterator_advance). Using iterators on arrays and objects is faster than accessing values by name or index, as it has to do significantly less parsing. 
+Represents a JSON iterator that can reference an array or an object. An iterator is created with [oijson_iterator_create](#oijson_iterator_create) and advanced with [oijson_iterator_advance](#oijson_iterator_advance). Using iterators on arrays and objects is faster than accessing values by name or index, as it has to do significantly less parsing. 
 
 |Field  |Type                  |Description        |
 |:------|:---------------------|:------------------|
